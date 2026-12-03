@@ -12,16 +12,28 @@ import { useCart } from './hooks/useCart';
 
 function Navbar() {
   const { user, logout } = useAuth();
-  const { count, total } = useCart();
+  const { count, total, clearCart } = useCart();
 
   return (
     <nav className="navbar">
       <Link to="/" style={{ textDecoration: 'none' }}><h2>BookStore</h2></Link>
       <div style={{ display: 'flex', alignItems: 'center', gap: '18px' }}>
         <Link to="/books" style={{ textDecoration: 'none', color: '#334155', fontWeight: 600 }}>Books</Link>
-        <span style={{ fontWeight: 600, color: '#059669' }}>
-          Cart: {count} (${total.toFixed(2)})
-        </span>
+        
+        <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+          <span style={{ fontWeight: 600, color: '#059669' }}>
+            Cart: {count} (${total.toFixed(2)})
+          </span>
+          {count > 0 && (
+            <button
+              onClick={clearCart}
+              className="btn-fav remove"
+              style={{ width: 'auto', padding: '4px 8px', fontSize: '0.8rem' }}
+            >
+              Clear
+            </button>
+          )}
+        </div>
 
         {user ? (
           <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>

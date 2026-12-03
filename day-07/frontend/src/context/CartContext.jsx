@@ -38,11 +38,16 @@ export function CartProvider({ children }) {
     );
   };
 
+  const clearCart = () => {
+    setCart([]);
+    localStorage.removeItem('bookstore_cart');
+  };
+
   const count = cart.reduce((sum, item) => sum + item.qty, 0);
   const total = cart.reduce((sum, item) => sum + item.qty * parseFloat(item.price), 0);
 
   return (
-    <CartContext.Provider value={{ cart, addToCart, removeFromCart, updateQty, count, total }}>
+    <CartContext.Provider value={{ cart, addToCart, removeFromCart, updateQty, clearCart, count, total }}>
       {children}
     </CartContext.Provider>
   );

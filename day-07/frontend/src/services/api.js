@@ -1,7 +1,7 @@
 import axios from 'axios';
 
 const api = axios.create({
-  baseURL: import.meta.env.VITE_API_URL || 'http://127.0.0',
+  baseURL: import.meta.env.VITE_API_URL || 'http://127.0.0.1:8000/api',
 });
 
 // Request Interceptor: Attach access token
@@ -28,7 +28,7 @@ api.interceptors.response.use(
 
       if (refreshToken) {
         try {
-          const res = await axios.post('http://127.0.0/auth/refresh/', {
+          const res = await axios.post('http://127.0.0.1:8000/api/auth/refresh/', {
             refresh: refreshToken,
           });
 

@@ -20,7 +20,7 @@ export default function Register() {
       navigate('/login');
     } catch (err) {
       if (!err.response) {
-        setError('Network error: Cannot reach backend at http://127.0.0');
+        setError('Network error: Cannot reach backend at http://127.0.0.1:8000/api');
         return;
       }
       const data = err.response.data;
