@@ -37,12 +37,12 @@ Developed inside `hello/views.py` using DRF's `APIView`:
 ### 1. GET — Static Greeting
 - **URL:** `http://127.0.0.1:8000/api/hello/`
 - **Output Screenshot:**
-![Static Greeting Output](screenshots/get-hello.png)
+![Static Greeting Output](Screenshots/get-hello.png)
 
 ### 2. GET — Dynamic Greeting
 - **URL:** `http://127.0.0.1:8000/api/hello/Kashi/`
 - **Output Screenshot:**
-![Dynamic Greeting Output](screenshots/get-Kashi.png)
+![Dynamic Greeting Output](Screenshots/get-Kashi.png)
 
 ### 3. POST — Math Addition Success
 - **URL:** `http://127.0.0.1:8000/api/add/`
