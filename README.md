@@ -417,3 +417,106 @@ ________________________________________________________________________________
 * [x] ![Customer](Screenshots/09_Customer_interface.png) — Custom login and registration screens displaying backend validation error handling.
 * [x] ![Seller](Screenshots/10_Seller_view.png) — Protected seller dashboard displaying authenticated user email, `(seller)` role badge, `+ Add Book` controls, and live cart summary.
 _______________________________________________________________________________________________________________________________________________________________________________________________________________________
+
+# Day 08 — Mini Shop (End-to-End Full-Stack Project)
+
+An end-to-end e-commerce mini project built with **Django REST Framework** and **React (Vite)** featuring JWT role-based authentication, atomic checkout transactions, stock management, and order status tracking.
+
+---
+
+##  Complete Mac Setup & Run Instructions (From Scratch)
+
+### Prerequisites
+Make sure **Python 3**, **Node.js (v18+)**, and **Git** are installed on your Mac:
+```bash
+python3 --version
+node -v
+npm -v
+```
+
+### Step 1: Clone the Repository
+```bash
+git clone <your-repo-url>
+cd daily-learning/day-08
+```
+
+### Step 2: Backend Setup & Run (Django REST Framework)
+Open **Terminal 1** and run:
+```bash
+# 1. Navigate to the backend directory
+cd backend
+
+# 2. Create and activate a Python virtual environment
+python3 -m venv venv
+source venv/bin/activate
+
+# 3. Install required Python packages
+pip install django djangorestframework djangorestframework-simplejwt django-cors-headers
+
+# 4. Run database migrations
+python3 manage.py makemigrations users products orders
+python3 manage.py migrate
+
+# 5. Run automated unit tests (order success, stock fail, unauthorized)
+python3 manage.py test orders
+
+# 6. Start the Django development server
+python3 manage.py runserver
+```
+*The Backend API will run at `http://127.0.0`.*
+
+### Step 3: Frontend Setup & Run (React + Vite)
+Open **Terminal 2** (`Cmd + T`) and run:
+```bash
+# 1. Navigate to the frontend directory
+cd day-08/frontend
+
+# 2. Install Node dependencies
+npm install
+
+# 3. Configure the backend API URL in .env
+echo "VITE_API_URL=http://127.0.0" > .env
+
+# 4. Start the Vite development server
+npm run dev
+```
+*The Frontend UI will run at `http://localhost:5173/`.*
+
+---
+
+## API Endpoints Table
+
+| Method | Endpoint | Permission | Description |
+| :--- | :--- | :--- | :--- |
+| `POST` | `/api/auth/register/` | Public | Register a new `customer` or `seller` account |
+| `POST` | `/api/auth/login/` | Public | Authenticate via email/password and get JWT tokens |
+| `POST` | `/api/auth/refresh/` | Public | Refresh an expired JWT `access` token |
+| `GET` | `/api/auth/me/` | Authenticated | Retrieve current logged-in user details & role |
+| `GET` | `/api/products/` | Public | List active products (`?mine=true` filters seller's own items) |
+| `POST` | `/api/products/` | Seller / Admin | Create a new product listing |
+| `DELETE` | `/api/products/<id>/` | Product Owner | Delete own product listing |
+| `GET` | `/api/orders/` | Authenticated | Customers view own orders; sellers view orders containing their items |
+| `POST` | `/api/orders/` | Authenticated | Atomic checkout: calculates server-side total & deducts product stock |
+| `PATCH` | `/api/orders/<id>/status/` | Seller / Admin | Update order status (`pending`/`shipped`/`delivered`/`cancelled`); restores stock on cancel |
+
+---
+
+##  Application Screenshots
+* [x] ![product_list](Screenshots/11_product_list.png) — Public product catalog with live stock counts and Add to Cart limits
+* [x] ![card_checkout](Screenshots/12_cart_checkout.png) — Shopping cart with stock-capped quantity controls, remove action, and live total
+* [x] ![my_orders](Screenshots/13_my_orders.png) — Customer order history showing items purchased, total paid, and order status
+* [x] ![seller_dashboard](Screenshots/14_seller_dashboard.png) — Seller dashboard to manage own products and update customer order statuses
+
+---
+
+##  What i learnt in 8 days (10 Key Takeaways)
+1. **Relational Database Modeling:** Learned how to structure normalized Django models (`User`, `Product`, `Order`, `OrderItem`) using Foreign Keys and `related_name`.
+2. **Custom Email Authentication & JWT:** Replaced Django's default username login with email-based authentication and stateless JWT access/refresh tokens.
+3. **Role-Based Access Control (RBAC):** Built custom DRF permissions so customers, sellers, and admins only access authorized routes and records.
+4. **Never Trust Frontend Calculations:** Calculated `total_amount` strictly on the backend using database prices instead of trusting client payloads.
+5. **Atomic Transactions (`transaction.atomic()`):** Used atomic transactions and row locking (`select_for_update`) so order creation and stock deductions either succeed together or roll back cleanly.
+6. **Automated Unit Testing:** Wrote automated API tests using Django's `APIClient` to verify checkout success, insufficient stock errors (`400`), and unauthorized access blocks (`401`/`403`).
+7. **React Hooks & Component Architecture:** Built modular pages and components using `useState`, `useEffect`, and custom hooks (`useAuth`, `useCart`).
+8. **Global State Management with Context API:** Shared authentication state and shopping cart data across the entire React app without prop drilling.
+9. **Axios Request & Response Interceptors:** Automated `Authorization: Bearer` header injection and silent `401` token refresh retries behind the scenes.
+10. **End-to-End Full-Stack Integration:** Connected a React SPA with a Django REST API, configuring CORS, environment variables, protected routes, and clean Git workflows.
