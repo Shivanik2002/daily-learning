@@ -48,15 +48,14 @@ Developed inside `hello/views.py` using DRF's `APIView`:
 - **URL:** `http://127.0.0.1:8000/api/add/`
 - **Payload:** `{"a": 5, "b": 7}`
 - **Output Screenshot:**
-![Math Success Output](screenshots/post-add.png)
+![Math Success Output](Screenshots/post-add.png)
 
 ### 4. POST — Validation Guard Failure
 - **URL:** `http://127.0.0.1:8000/api/add/`
 - **Payload:** `{"a": 5}` (Missing `b`)
 - **Status Code:** `400 Bad Request`
 - **Output Screenshot:**
-![Validation Error Output](screenshots/post-error.png)
-
+![Validation Error Output](Screenshots/post-error.png)
 ---
 
 ## Task 4: React "Hello" Application
@@ -294,27 +293,27 @@ If you run migrations using the default configuration first and try to change it
 ### 1. Blocked Admin Registration Privilege Attempt
 * **Path:** `POST /api/auth/register/`
 * **Status Expected:** `400 Bad Request`
-![Register Admin Failure](screenshots/01_register_admin_fail.png)
+![Register Admin Failure](Screenshots/01_register_admin_fail.png)
 
 ### 2. Token Retrieval Authentication Check
 * **Path:** `POST /api/auth/login/`
 * **Status Expected:** `200 OK`
-![Login Tokens Success](screenshots/02_login_success.png)
+![Login Tokens Success](Screenshots/02_login_success.png)
 
 ### 3. Anonymous Book Post Blocked
 * **Path:** `POST /api/books/`
 * **Status Expected:** `401 Unauthorized`
-![Anonymous Block 401](screenshots/03_anon_post_401.png)
+![Anonymous Block 401](Screenshots/03_anon_post_401.png)
 
 ### 4. Customer Book Post Blocked
 * **Path:** `POST /api/books/`
 * **Status Expected:** `403 Forbidden`
-![Customer Block 403](screenshots/04_customer_post_403.png)
+![Customer Block 403](Screenshots/04_customer_post_403.png)
 
 ### 5. Cross-Seller Data Mutation Isolation Assertion
 * **Path:** `PATCH /api/books/1/`
 * **Status Expected:** `403 Forbidden`
-![Cross Seller Block 403](screenshots/05_cross_seller_patch_403.png)
+![Cross Seller Block 403](Screenshots/05_cross_seller_patch_403.png)
 __________________________________________________________________________________________________________________________________________________________________________________________________________________________________________________
 
 ---
