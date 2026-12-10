@@ -16,7 +16,7 @@ Notes from E-Commerce-Multi-Vendor-Platform
 3. **Why must `SECRET_KEY` live in an environment variable and not in the code?**
    Django uses `SECRET_KEY` to cryptographically sign JWT tokens and sessions. Exposing it in Git lets anyone forge valid admin tokens.
 
----
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------
 
 ## Batch 2 — Order Safety & Automated Tests (`B1, B2, B3`)
 - **B1 (`orders/serializers.py`):** Checked `if product.stock < quantity:` before deducting stock (`400 Bad Request`).
@@ -31,3 +31,16 @@ Notes from E-Commerce-Multi-Vendor-Platform
    It guarantees all-or-nothing execution. If the 1st item deducts stock successfully, but the 2nd item fails stock validation, `transaction.atomic()` rolls back both the 1st item's stock deduction and the `Order` row.
 3. **Why is 500 wrong for a bad `product_id`, and what does 400 tell the client instead?**
    `500` signals an unhandled server crash; `400 Bad Request` tells the client their input `product_id` was invalid.
+
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+## Batch 3 — Business Logic Fixes & Paired Frontend (`B4, B5, B6, B8, B9, C2, C6`)
+- **B5 (Vendor Approval Enforcement):** Filtered public catalog (`products/views.py`) and order creation (`orders/serializers.py`) by `vendor__is_approved=True` so unapproved vendors' products stay hidden and cannot be ordered (`400 Bad Request`).
+- **B8 (`is_active` Visibility & Toggle):** Exposed `is_active` in `ProductSerializer` and added an `Active (visible in the store)` checkbox + status column in `VendorProducts.jsx`.
+- **B6 (Dashboard Money Accuracy):** Computed vendor revenue strictly from the vendor's own `OrderItem` (`quantity * price`) in delivered orders (`dashboard/views.py`), and excluded `cancelled` orders from customer `spent`.
+- **B4 (Atomic Stock Restore on Cancel):** Wrapped `OrderViewSet.update_status` in `transaction.atomic()` to restore item stock when an order moves to `cancelled` (preventing double-refunds if already cancelled).
+- **B9 (Product Image Management):** Added `add-image`, `images/{id}` (`DELETE`), and `images/{id}/primary` (`PATCH`) actions on `ProductViewSet`, paired with image management controls in `VendorProducts.jsx`.
+- **C2 & C6 (Frontend Fixes):** Updated `VendorOrders.jsx` to call `/orders/{id}/update_status/` with a Cancel button, and capped cart quantities at `product.stock` in `CartContext.jsx`.
+- **Automated Tests:** Added unit/integration tests in `orders/tests.py` and `products/tests.py` verifying B4, B5, B6, and B8 (`python manage.py test orders products` passing).
+
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------
