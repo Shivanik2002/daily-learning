@@ -44,3 +44,18 @@ Notes from E-Commerce-Multi-Vendor-Platform
 - **Automated Tests:** Added unit/integration tests in `orders/tests.py` and `products/tests.py` verifying B4, B5, B6, and B8 (`python manage.py test orders products` passing).
 
 -----------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+## Batch 4 — Order Permissions (`A3, A4`)
+- **A3 (`orders/views.py` — Lock Down `OrderViewSet`):** Replaced `viewsets.ModelViewSet` with `mixins.ListModelMixin`, `mixins.RetrieveModelMixin`, `mixins.CreateModelMixin`, and `viewsets.GenericViewSet`. Customers can list, read, and create orders, while direct `PUT`/`PATCH`/`DELETE /api/orders/{id}/` requests return `405 Method Not Allowed` so status changes only go through `update_status`.
+- **A4 (`orders/views.py` — Vendor Stake Check):** Updated `update_status` to fetch the order via `get_object_or_404(Order, pk=pk)` and verify `order.items.filter(product__vendor__user=user).exists()`, blocking unrelated vendors with `403 Forbidden`.
+- **Automated Tests (`orders/tests.py`):** Added `OrderPermissionTests` with 5 tests covering `405` on customer `PATCH`/`DELETE`, `200` on customer `GET`, `403` for uninvolved vendors, and `200` for owning vendors (`Ran 12 tests ... OK`).
+
+### Batch 4 — Reflection
+1. **What does `ModelViewSet` give you that the three mixins don't — and why is "only what you need" safer here?**
+   `ModelViewSet` automatically exposes `update()`, `partial_update()`, and `destroy()` (`PUT`/`PATCH`/`DELETE`). Excluding them ensures customers cannot directly modify `total_amount`/`status` or delete orders, forcing all status changes through the controlled `update_status` action (which enforces stock restoration on cancellation).
+2. **Why is `405 Method Not Allowed` the right response for a blocked `PATCH`, rather than `403`?**
+   `403 Forbidden` implies the endpoint/method exists on that URL, just not for the current user. `405 Method Not Allowed` accurately communicates that the resource `/api/orders/{id}/` does not support `PUT`/`PATCH`/`DELETE` operations at all for anyone.
+3. **Why can't A4 be fully fixed without changing the data model (B7)?**
+   Because `Order` currently has a single `status` field for the entire order. If a customer buys items from both Vendor A and Vendor B in one order, Vendor A has a valid stake and can flip the whole order's status, affecting Vendor B's items too. Full isolation requires per-item status (`B7`).
+
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------
