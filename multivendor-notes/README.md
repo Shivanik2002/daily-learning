@@ -59,3 +59,21 @@ Notes from E-Commerce-Multi-Vendor-Platform
    Because `Order` currently has a single `status` field for the entire order. If a customer buys items from both Vendor A and Vendor B in one order, Vendor A has a valid stake and can flip the whole order's status, affecting Vendor B's items too. Full isolation requires per-item status (`B7`).
 
 -----------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+## Batch 5 — Per-Vendor Order-Item Status (`B7`)
+- **Model & Migration (`orders/models.py`):** Added `status` field to `OrderItem` (`default='pending'`) and `recalc_status()` on `Order` to derive overall order summary status (`pending`, `shipped`, `delivered`, `cancelled`). Generated and applied `0003_orderitem_status.py`.
+- **Serializer (`orders/serializers.py`):** Exposed `status` in `OrderItemSerializer` so per-item fulfillment status is visible in API responses.
+- **Per-Vendor `update_status` (`orders/views.py`):** Scoped status updates so vendors only update their own `OrderItem`s (admins update all), restoring stock per cancelled item and calling `order.recalc_status()`.
+- **Item-Based Dashboard Money (`dashboard/views.py`):** Computed vendor revenue, platform revenue, and customer `spent` from `OrderItem.status` rather than whole-order status.
+- **Automated Tests (`orders/tests.py`):** Added `PerVendorStatusTests` verifying isolated per-vendor status updates, per-item stock restore on cancel, and derived order summary calculation (`Ran 15 tests ... OK`).
+
+### Batch 5 — Reflection
+1. **Why make `Order.status` a derived summary instead of deleting it?**
+   Existing order lists, customer history views, and `OrderSerializer` still read `Order.status` to show a quick overall badge. Keeping it as an auto-recalculated summary preserves backward compatibility without breaking the frontend.
+2. **How does per-item status finally fix A4 in a way the single order status could not?**
+   With a single status on `Order`, any vendor with one item in a multi-vendor order could change the status for other vendors' items too. Moving the source of truth to `OrderItem.status` isolates each vendor strictly to their own items.
+3. **If an order has 2 delivered items and 1 cancelled, what should the customer's "spent" be, and why?**
+   It should equal only the sum of the 2 delivered (non-cancelled) items (`quantity * price`), because the customer was refunded / never charged for the cancelled item.
+
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
